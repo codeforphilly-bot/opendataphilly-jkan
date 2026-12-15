@@ -19,7 +19,7 @@ organization: PA Department of Environmental Protection
 resources:
 - description: ''
   format: HTML
-  name: Municipal Waste Operations Text Metadata
+  name: PA Municipal Waste Operations Metadata
   url: http://www.pasda.psu.edu/uci/FullMetadataDisplay.aspx?file=MunicipalWasteOperations2026_10.xml
 - description: ''
   format: SHP
