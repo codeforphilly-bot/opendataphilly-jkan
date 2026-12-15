@@ -2,7 +2,7 @@
 area_of_interest: Southeast Pennsylvania
 category:
 - Environment
-created: '2014-12-08'
+created: 2014-12-08
 license: License Not Specified
 maintainer: Heritage Conservancy
 maintainer_email: null
@@ -17,7 +17,7 @@ notes: 'Areas of stream bank sections (including main stem, tributaries and smal
   Pennsylvania Stream ReLeaf programs. For the followup work in 2012, only three counties
   were completed with Heritage Conservancy performing the work in
   Philadelphia and Bucks counties, and Montgomery County mapped by the county.'
-metadata_modified: null
+metadata_modified: 2026-12-15
 modified: null
 organization: Heritage Conservancy
 resources:
@@ -30,6 +30,10 @@ resources:
   name: 2012 Riparian Forest Buffers (Phila, Bucks, Mont. only) Shapefile
   url: https://www.pasda.psu.edu/download/heritage_conservancy/rba/RiparianBufferAssessment_2012.zip
 - description: ''
+  format: CSV
+  name: 2012 Riparian Forest Buffers (Phila, Bucks, Mont. only) CSV
+  url: https://www.pasda.psu.edu/spreadsheet/RiparianBufferAssessment_2012.csv
+- description: ''
   format: HTML
   name: 2000 Riparian Forest Buffers SE Pennsylvania Metadata
   url: https://www.pasda.psu.edu/uci/DataSummary.aspx?dataset=110
@@ -37,6 +41,10 @@ resources:
   format: SHP
   name: 2000 Riparian Forest Buffers SE Pennsylvania Shapefile
   url: https://www.pasda.psu.edu/download/heritage_conservancy/rba/se_pa_riparianbuffers2000.zip
+- description: ''
+  format: CSV
+  name: 2000 Riparian Forest Buffers SE Pennsylvania CSV
+  url: https://www.pasda.psu.edu/spreadsheet/RiparianBuffers_PASE.csv
 schema: philadelphia
 source: null
 tags: 
