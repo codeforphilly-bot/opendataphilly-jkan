@@ -1,0 +1,20 @@
+---
+name: CI
+
+on:
+  pull_request:
+
+jobs:
+  data-whitespace:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test the trailing whitespace check
+        run: python -m unittest discover -s scripts/python -p test_check_trailing_whitespace.py
+      - name: No spaces or tabs at the end of lines in datasets and organizations
+        run: python scripts/python/check_trailing_whitespace.py
