@@ -24,6 +24,7 @@ from urllib.parse import urlencode
 
 import requests
 import frontmatter
+import yaml
 from slugify import slugify
 
 # ---------------------------------------------------------------------------
@@ -219,7 +220,7 @@ def get_existing_odp_files(repo_path: str, md_base_name: str, logger: logging.Lo
     for p in sorted((Path(repo_path) / "_datasets").glob(f"{md_base_name}*.md")):
         dataset_id = dataset_id_in(p.read_text(encoding="utf-8"))
         if not dataset_id:
-            logger.warning(f"{p.name}: no Hub Metadata link, so it is left alone")
+            logger.warning(f"{p.name}: no readable Hub Metadata resource, so it is left alone")
         elif dataset_id in result:
             logger.warning(f"{p.name}: same dataset as {result[dataset_id].name}, so it is left alone")
         else:
@@ -228,9 +229,22 @@ def get_existing_odp_files(repo_path: str, md_base_name: str, logger: logging.Lo
 
 
 def dataset_id_in(text: str) -> str | None:
-    """The "<item>_<layer>" id in a file's Hub Metadata link, if any."""
-    m = re.search(re.escape(ARCGIS_HUB_BASE_URL) + r"([0-9a-f]{32}_\d+)/about", text)
-    return m.group(1) if m else None
+    """
+    The "<item>_<layer>" id in a file's Metadata resource: the first resource whose url
+    is a Hub "about" page, as build_resources writes it. Only resource urls are read, so
+    a Hub link in the notes (to another dataset) is never taken for this file's id.
+    None if the front matter can't be parsed or has no such resource.
+    """
+    try:
+        resources = frontmatter.loads(text).metadata.get("resources")
+    except yaml.YAMLError:
+        return None
+    for resource in resources if isinstance(resources, list) else []:
+        url = resource.get("url") if isinstance(resource, dict) else None
+        m = re.fullmatch(re.escape(ARCGIS_HUB_BASE_URL) + r"([0-9a-f]{32}_\d+)/about", str(url or ""))
+        if m:
+            return m.group(1)
+    return None
 
 
 def choose_stem(dataset_id: str, name: str, existing: dict[str, Path], taken: set[str]) -> str | None:
@@ -309,11 +323,18 @@ def fetch_arcgis_datasets(logger: logging.Logger) -> tuple[dict[str, dict], bool
         matched = body.get("numberMatched")
         logger.info(f"Fetched {len(items)} of {matched} catalog items")
         url = next((link["href"] for link in body.get("links", []) if link.get("rel") == "next"), None)
-    if not isinstance(matched, int) or len(items) < matched:
-        logger.error(f"Search returned {len(items)} of {matched} catalog items")
+    # A row repeated across pages could hide a missing item, so count distinct ids
+    unique: dict[str, dict] = {}
+    for item in items:
+        unique.setdefault(item["id"], item)
+    if len(unique) < len(items):
+        logger.warning(f"Search listed {len(items) - len(unique)} item(s) more than once; each is read once")
+    # More distinct items than matched means the listing changed under us: no deletes either
+    if not isinstance(matched, int) or len(unique) != matched:
+        logger.error(f"Search returned {len(unique)} distinct of {matched} catalog items")
         complete = False
 
-    for item in items:
+    for item in unique.values():
         props = item["properties"]
         if not (props.get("source") or "").startswith(ARCGIS_SOURCE_PREFIX):
             logger.info(f"SKIP {props.get('title')}: source is not {ARCGIS_SOURCE_PREFIX}")
